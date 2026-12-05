@@ -1,31 +1,35 @@
+const http = require('http');
 const express = require('express');
 const userRoutes = require('./routes/user.routes');
+const createStreamRouter = require('./routes/stream.routes');
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/error-handler');
+const WebSocketManager = require('./websocket/ws.server');
 
 const app = express();
+let wsManager = null;
 
-// Мідлвари рівня застосунку
 app.use(express.json());
 app.use(logger);
 
-// Ендпойнт для перевірки здоров'я
 app.get('/health', (req, res) => {
-    res.status(200).send('OK');
+  res.status(200).send('OK');
 });
 
-// Підключення маршрутів
 app.use('/api/users', userRoutes);
+app.use('/api/streams', createStreamRouter(() => wsManager));
 
-// Глобальний обробник помилок завжди має бути останнім
 app.use(errorHandler);
 
-// Запуск сервера, якщо файл викликається напряму (не через тести)
 if (require.main === module) {
-    const PORT = process.env.PORT || 3000;
-    app.listen(PORT, () => {
-        console.log(`Node.js server is running on port ${PORT}`);
-    });
+  const PORT = process.env.PORT || 3000;
+  const server = http.createServer(app);
+  wsManager = new WebSocketManager(server);
+
+  server.listen(PORT, () => {
+    console.log('Node.js HTTP + WebSocket server is running on port ' + PORT);
+    console.log('WebSocket endpoint: ws://localhost:' + PORT + '/ws');
+  });
 }
 
 module.exports = app;

@@ -1,2 +1,4 @@
 node_modules/
 .idea/
+node-api/data/
+node-api/setup-lab5.js
