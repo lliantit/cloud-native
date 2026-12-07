@@ -1,7 +1,10 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '../../.env') });
+
 const http = require('http');
 const express = require('express');
-const userRoutes = require('./routes/user.routes');
 const createStreamRouter = require('./routes/stream.routes');
+const createLab6Routes = require('./routes/lab6.routes');
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/error-handler');
 const WebSocketManager = require('./websocket/ws.server');
@@ -16,8 +19,8 @@ app.get('/health', (req, res) => {
   res.status(200).send('OK');
 });
 
-app.use('/api/users', userRoutes);
 app.use('/api/streams', createStreamRouter(() => wsManager));
+app.use('/api', createLab6Routes(() => wsManager));
 
 app.use(errorHandler);
 
